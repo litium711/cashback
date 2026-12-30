@@ -209,7 +209,7 @@ function splitEmoji(n){var m=n.match(/^(\p{Extended_Pictographic}\uFE0F?)\s*/u);
 function em(c){return c.e||EMO[c.n]||pick(c.n)}
 function mk(){return CATS.map(function(c){return{n:c,on:false,p:0}})}
 function clr(c){c.on=false;c.p=0;c.min=null;c.max=null;c.cap=null;c.online=false;c.offline=false}
-var state,own,fam=[],cur=0,open={},acts={},pending=null,M=null;
+var state,own,fam=[],cur=0,open={},pending=null,M=null;
 try{fam=JSON.parse(localStorage.getItem(KEY+"-fam"))}catch(e){}
 if(!Array.isArray(fam))fam=[];
 try{state=JSON.parse(localStorage.getItem(KEY))}catch(e){state=null}
@@ -234,13 +234,13 @@ try{if(!localStorage.getItem(KEY+"-m4")){
   save();localStorage.setItem(KEY+"-m4","1");
 }}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(own));localStorage.setItem(KEY+"-fam",JSON.stringify(fam))}catch(e){}}
-function go(k){cur=fam[k-1]?k:0;state=cur?fam[cur-1].s:own;open={},acts={};try{localStorage.setItem(KEY+"-cur",cur)}catch(e){}}
+function go(k){cur=fam[k-1]?k:0;state=cur?fam[cur-1].s:own;open={};try{localStorage.setItem(KEY+"-cur",cur)}catch(e){}}
 function tabs(){
   var h='<div class="tabs"><button class="tab'+(cur?"":" on")+'" aria-pressed="'+!cur+'" data-a="page" data-b="0">Вы</button>';
   fam.forEach(function(p,i){h+='<button class="tab'+(cur===i+1?" on":"")+'" aria-pressed="'+(cur===i+1)+'" data-a="page" data-b="'+(i+1)+'">'+esc(p.n)+'</button>'});
   h+='<button class="tab new" data-a="pnew">+ Пользователь</button></div>';
   if(!cur)h+='<div class="ph"><h2>Ваш кэшбэк</h2></div>';
-  else h+='<div class="ph"><h2><button class="pn" title="Изменить название" data-a="pedit">'+esc(fam[cur-1].n)+'</button></h2><button class="pdel" data-a="pdel">Удалить страницу</button></div>';
+  else h+='<div class="ph"><h2><button class="pn" title="Изменить название" data-a="pedit">'+esc(fam[cur-1].n)+'</button></h2><button class="pdel" data-a="pdel">Удалить</button></div>';
   $("tabs").innerHTML=h;
 }
 function openPage(k){
@@ -301,9 +301,9 @@ function render(){
       var t=info(c).join(" • ");
       h+='<div class="cbw"><button class="cx" aria-label="Сбросить кэшбэк" data-a="unset" data-b="'+i+'" data-c="'+j+'">✕</button><button class="cbc" data-a="edit" data-b="'+i+'" data-c="'+j+'"><span class="cl"><span>'+em(c)+' '+esc(c.n)+'</span><b>'+fp(c.p)+'%</b></span>'+(t?'<span class="tags">'+t+'</span>':'')+'</button></div>';
     });
-    var has=b.c.some(function(c){return c.on}),ex=!!(acts[i]||open[i]);
-    if(has)h+='<button class="more" aria-expanded="'+ex+'" data-a="more" data-b="'+i+'">'+(ex?"Скрыть":"Добавить")+'<span class="arr">›</span></button>';
-    if(!has||acts[i])h+='<div class="acts"><button class="act" data-a="scan" data-b="'+i+'">'+CAM+'<span>Сканировать по фото</span></button><button class="act" data-a="upload" data-b="'+i+'">'+UPL+'<span>Загрузить фото</span></button><button class="act'+(open[i]?" on":"")+'" aria-expanded="'+!!open[i]+'" data-a="open" data-b="'+i+'">'+LST+'<span>Выбрать вручную</span></button></div>';
+    var has=b.c.some(function(c){return c.on}),ex=!!open[i];
+    if(has)h+='<button class="more" aria-expanded="'+ex+'" data-a="open" data-b="'+i+'">'+(ex?"Скрыть":"Добавить")+'<span class="arr">›</span></button>';
+    else h+='<div class="acts"><button class="act" data-a="scan" data-b="'+i+'">'+CAM+'<span>Сканировать по фото</span></button><button class="act" data-a="upload" data-b="'+i+'">'+UPL+'<span>Загрузить фото</span></button><button class="act'+(open[i]?" on":"")+'" aria-expanded="'+!!open[i]+'" data-a="open" data-b="'+i+'">'+LST+'<span>Выбрать вручную</span></button></div>';
     h+='<div class="body"><input type="text" class="srch" data-s="'+i+'" placeholder="Поиск по названию" autocomplete="off"><div class="grid">';
     b.c.forEach(function(c,j){
       if(c.on)return;
@@ -386,7 +386,7 @@ document.addEventListener("click",function(e){
     if(fam.some(function(x,i){return i!==pk-1&&x.n.toLowerCase()===pn.toLowerCase()})){toast("Такая страница уже есть");return}
     if(pk)fam[pk-1].n=pn;else{fam.push({n:pn,s:blank()});go(fam.length)}
     save();closeM();render();toast(pk?"Сохранено":"Страница добавлена");return}
-  if(a==="pdel"){ask("Вы уверены, что хотите удалить кэшбэк «"+qn(fam[cur-1].n)+"»?","",function(){fam.splice(cur-1,1);go(0);save();render();toast("Страница удалена")},null,true);return}
+  if(a==="pdel"){ask("Удалить кэшбэк «"+qn(fam[cur-1].n)+"»?","",function(){fam.splice(cur-1,1);go(0);save();render();toast("Страница удалена")},null,true);return}
   if(a==="scan"||a==="upload"){
     var ph=$("photo");ph.value="";ph.dataset.b=b;
     if(a==="scan")ph.setAttribute("capture","environment");else ph.removeAttribute("capture");
@@ -426,7 +426,6 @@ document.addEventListener("click",function(e){
   if(a==="creset"){$("ca").value="";$("cb").value="";$("cv").textContent="0";$("cr").classList.remove("on");return}
   if(a==="dno"){pending=null;$("dlg").hidden=true;return}
   if(a==="dyes"){$("dlg").hidden=true;if(pending)pending();pending=null;return}
-  if(a==="more"){var ex=acts[b]||open[b];acts[b]=!ex;if(ex)open[b]=false;render();return}
   if(a==="open"){open[b]=!open[b];render();return}
   if(a==="edit"){openM(b,c);return}
   if(a==="new"){openM(b,-1);return}
@@ -450,10 +449,10 @@ document.addEventListener("click",function(e){
       }
     }
     cat.on=true;cat.p=p;cat.min=mn;cat.max=mx;cat.cap=cp;cat.online=$("mon").checked;cat.offline=$("moff").checked;
-    acts[M.b]=false;save();closeM();render();toast("Сохранено");return}
+    save();closeM();render();toast("Сохранено");return}
   if(a==="unset"){clr(state[b].c[c]);save();render();return}
   if(a==="delcat"){ask("Удалить категорию?","Вы сможете вернуть ее вручную или по кнопке «Сбросить кэшбэк»",function(){state[b].c.splice(c,1);save();render()},null,true);return}
-  if(a==="delbank"){ask("Удалить банк «"+qn(state[b].n)+"»?","Если передумаете, то можете добавить банк вручную",function(){state.splice(b,1);open={},acts={};save();render()},null,true);return}
+  if(a==="delbank"){ask("Удалить банк «"+qn(state[b].n)+"»?","Если передумаете, то можете добавить банк вручную",function(){state.splice(b,1);open={};save();render()},null,true);return}
   if(a==="addbank"){
     var i=$("newBank"),nv=i.value.trim();
     if(!nv){toast("Введите название банка");return}
@@ -574,7 +573,7 @@ function saveScan(){
     else if(k>=0){cat={n:CATS[k],on:false,p:0};bk.c.splice(insertPos(bk,k),0,cat)}
     else{cat={n:r.n,e:r.e||pick(r.n),on:false,p:0};bk.c.push(cat)}
     cat.on=true;cat.p=r.p});
-  acts[M.b]=open[M.b]=false;save();closeM();render();toast("Кэшбэк добавлен");
+  open[M.b]=false;save();closeM();render();toast("Кэшбэк добавлен");
 }
 (function(){
   var sh=null,y0=0,dy=0;
