@@ -377,7 +377,7 @@ document.addEventListener("click",function(e){
   if(e.target.id==="dlg"){pending=null;$("dlg").hidden=true;return}
   if(a==="page"){go(b);render();return}
   if(a==="pnew"){
-    if(fam.length+1>=MAXP){banner("У вас уже "+MAXP+" страниц кэшбэка","Это максимум — отредактируйте или удалите старые страницы");return}
+    if(fam.length+1>=MAXP){banner("Невозможно добавить пользователя","Отредактируйте или удалите одного из тех, что есть");return}
     openPage(0);return}
   if(a==="pedit"){openPage(cur);return}
   if(a==="psave"){
