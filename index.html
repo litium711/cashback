@@ -238,7 +238,7 @@ function go(k){cur=fam[k-1]?k:0;state=cur?fam[cur-1].s:own;open={},acts={};try{l
 function tabs(){
   var h='<div class="tabs"><button class="tab'+(cur?"":" on")+'" aria-pressed="'+!cur+'" data-a="page" data-b="0">Вы</button>';
   fam.forEach(function(p,i){h+='<button class="tab'+(cur===i+1?" on":"")+'" aria-pressed="'+(cur===i+1)+'" data-a="page" data-b="'+(i+1)+'">'+esc(p.n)+'</button>'});
-  h+='<button class="tab new" data-a="pnew">+ Кэшбэк</button></div>';
+  h+='<button class="tab new" data-a="pnew">+ Пользователь</button></div>';
   if(!cur)h+='<div class="ph"><h2>Ваш кэшбэк</h2></div>';
   else h+='<div class="ph"><h2><button class="pn" title="Изменить название" data-a="pedit">'+esc(fam[cur-1].n)+'</button></h2><button class="pdel" data-a="pdel">Удалить страницу</button></div>';
   $("tabs").innerHTML=h;
