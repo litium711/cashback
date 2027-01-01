@@ -281,6 +281,7 @@ var BRAND=[
 [/(^|[^а-яё])ж[\/.\s-]*д([^а-яё]|$)|железнодорож|поезд|электричк/,"🚆"],
 [/общественн[а-яё]* транспорт|автобус/,"🚌"],
 [/афиш/,"🍿"],
+[/театр|спектакл/,"🎭"],
 [/книг|канц/,"📚"],
 [/картин/,"🖼️"],
 [/животн|зоо|питом|ветеринар/,'<span class="duo">🐶🐱</span>'],
@@ -292,7 +293,7 @@ var BRAND=[
 function brand(n,bn){var s=n.toLowerCase();if(bn&&bkey(bn)==="Т-Банк"&&/шоп+инг/.test(s))return dot("#ffdd2d");for(var i=0;i<BRAND.length;i++)if(BRAND[i][0].test(s))return BRAND[i][1];return null}
 function em(c,bn){if(c.ue&&c.e)return esc(c.e);var p=pick(c.n);return c.e&&c.e!==p?c.e:brand(c.n,bn)||c.e||EMO[c.n]||p}
 /* Эмодзи для выбора вручную */
-var PICK=["🛍️","🛒","🧺","🍽️","☕","🍔","🍕","🍣","🍷","💄","🧴","👗","👟","💍","💊","🧬","⚽","🎨","🖼️","🎡","🎬","🍿","🎮","🎵","🏠","🛠️","📚","🎓","💻","📱","🛜","🧸","👶","✈️","🚆","🏨","🌴","🌍","🚌","🚕","🚗","⛽","🅿️","🧾","💳","🏦","🐶","🐱","💐","🎁","🟡","🔴","🔵","🟢","🟣","🟠"];
+var PICK=["🛍️","🛒","🧺","🍽️","☕","🍔","🍕","🍣","🍷","💄","🧴","👗","👟","💍","💊","🧬","⚽","🎨","🖼️","🎡","🎬","🎭","🍿","🎮","🎵","🏠","🛠️","📚","🎓","💻","📱","🛜","🧸","👶","✈️","🚆","🏨","🌴","🚌","🚕","🚗","⛽","🅿️","🧾","💳","🏦","🐶","🐱","💐","🎁","🟡","🔴","🔵","🟢","🟣","🟠"];
 function oneEmoji(v){
   v=v.trim();var g=v?(window.Intl&&Intl.Segmenter?Array.from(new Intl.Segmenter("ru",{granularity:"grapheme"}).segment(v),function(x){return x.segment}):Array.from(v)):[];
   for(var i=g.length-1;i>=0;i--)if(/\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(g[i]))return g[i];
@@ -300,6 +301,9 @@ function oneEmoji(v){
 }
 function knows(n){return brand(n,state[M.b].n)||EMO[n]||pick(n)!=="🏷️"}
 function icon(){
+  /* Название совпало с другой категорией банка: показываем ее значок */
+  var nn=splitEmoji($("cname").value.trim()),tw=nn.n?bi2(state[M.b],nn.n):-1;
+  if(tw>=0&&tw!==M.c&&!M.e&&!nn.e){$("cico").innerHTML=em(state[M.b].c[tw],state[M.b].n);return}
   if(M.c<0){var v=splitEmoji($("cname").value.trim()),q=v.n.charAt(0).toUpperCase()+v.n.slice(1),x=M.e||v.e;$("cico").innerHTML=x?esc(x):v.n&&knows(q)?em({n:q},state[M.b].n):M.rnd;return}
   var o=state[M.b].c[M.c],n=$("cname").value.trim()||o.n,ra=o.ra&&n!==o.n&&knows(n),auto=ra||!o.ue&&o.e===pick(o.n);
   $("cico").innerHTML=M.e?esc(M.e):em({n:n,e:auto&&n!==o.n?null:o.e,ue:o.ue&&!ra},state[M.b].n);
@@ -601,8 +605,10 @@ document.addEventListener("click",function(e){
       if($("cname")){
         var cs=splitEmoji($("cname").value.trim()),cj;
         if(!cs.n){toast("Введите название категории");return}
-        cj=bi2(bk,cs.n);if(cj>=0&&cj!==M.c){toast("Такая категория уже есть");return}
-        if(cs.n!==cat.n){if(cat.ra&&knows(cs.n)){cat.e=null;cat.ue=cat.ra=false}else if(!cat.ue&&cat.e===pick(cat.n))cat.e=null;cat.n=cs.n}
+        cj=bi2(bk,cs.n);
+        /* Такая категория уже есть: выбираем ее, а прежнюю возвращаем в список */
+        if(cj>=0&&cj!==M.c){clr(cat);cat=bk.c[cj]}
+        else if(cs.n!==cat.n){if(cat.ra&&knows(cs.n)){cat.e=null;cat.ue=cat.ra=false}else if(!cat.ue&&cat.e===pick(cat.n))cat.e=null;cat.n=cs.n}
         if(M.e||cs.e){cat.e=M.e||cs.e;cat.ue=true;cat.ra=false}
       }
     }else{
